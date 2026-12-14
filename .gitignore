@@ -1,0 +1,15 @@
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.env
+*.pem
+id_*
+
+k8s/*-secret.yaml
+!k8s/*-secret.example.yaml
+# Certificados TLS
+*.key
+*.crt
+terraform/.terraform/providers/*
+terraform/.terraform.lock.hcl

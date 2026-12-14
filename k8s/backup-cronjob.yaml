@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-backup-pvc
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: postgres-backup
+spec:
+  schedule: "0 3 * * *"
+  successfulJobsHistoryLimit: 3      
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: pg-dump
+              image: postgres:16                       
+              envFrom:
+                - secretRef: { name: postgres-secret }  
+              env:
+                - name: PGPASSWORD                    
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-secret
+                      key: POSTGRES_PASSWORD
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  FECHA=$(date +%Y%m%d-%H%M%S)
+                  echo "Backup de $POSTGRES_DB -> /backups/appdb-$FECHA.sql"
+                  pg_dump -h postgres -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /backups/appdb-$FECHA.sql
+                  echo "--- Backups guardados hasta ahora: ---"
+                  ls -lh /backups
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: postgres-backup-pvc

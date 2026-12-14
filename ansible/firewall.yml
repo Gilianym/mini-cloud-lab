@@ -1,0 +1,50 @@
+- name: Firewall base del cluster k3s
+  hosts: k3s_cluster
+  become: true
+  tasks:
+    - name: Permitir SSH
+      community.general.ufw:
+        rule: allow
+        port: "22"
+        proto: tcp
+
+    - name: Permitir todo el trafico interno entre nodos
+      community.general.ufw:
+        rule: allow
+        src: "{{ item }}"
+      loop:
+        - 192.168.1.50
+        - 192.168.1.51
+        - 192.168.1.52
+
+- name: Firewall control plane
+  hosts: control_plane
+  become: true
+  tasks:
+    - name: Permitir API de Kubernetes (6443)
+      community.general.ufw:
+        rule: allow
+        port: "6443"
+        proto: tcp
+
+- name: Firewall worker1 (ingress) 
+  hosts: worker1
+  become: true
+  tasks:
+    - name: permitir HTTP (80)
+      community.general.ufw:
+        rule: allow
+        port: "{{ item }}"
+        proto: tcp
+      loop:
+        - "80"
+        - "443"
+
+- name: Activar UFW con politica deny
+  hosts: k3s_cluster
+  become: true
+  tasks:
+    - name: Encender UFW
+      community.general.ufw:
+        state: enabled
+        policy: deny

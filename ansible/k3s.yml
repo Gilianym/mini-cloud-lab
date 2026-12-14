@@ -1,0 +1,46 @@
+- name: Hostname unico por nodo (raiz del problema)
+  hosts: k3s_cluster
+  become: true
+  tasks:
+    - name: Poner el hostname igual al nombre del inventario
+      ansible.builtin.hostname:
+        name: "{{ inventory_hostname }}"
+
+
+
+- name: Instalar k3s SERVER en el control plane
+  hosts: control_plane
+  become: true
+  tasks:
+
+    - name: Ejecutar el instalador de k3s en modo server
+      ansible.builtin.shell: curl -sfL https://get.k3s.io | sh -s - --write-kubeconfig-mode 644
+      args:
+        creates: /usr/local/bin/k3s
+
+    - name: Esperar a que el node-token exista
+      ansible.builtin.wait_for:
+        path: /var/lib/rancher/k3s/server/node-token
+
+    - name: Leer el node-token
+      ansible.builtin.slurp:
+        src: /var/lib/rancher/k3s/server/node-token
+      register: token_raw
+
+    - name: Guardar el token para la siguiente play
+      ansible.builtin.set_fact:
+        k3s_token: "{{ token_raw.content | b64decode | trim }}"
+
+- name: Unir los WORKERS (agents) al cluster
+  hosts: workers
+  become: true
+  tasks:
+    - name: Instalar k3s en modo agent y unirse al server
+      ansible.builtin.shell: >
+        curl -sfL https://get.k3s.io |
+        K3S_URL=https://192.168.1.50:6443
+        K3S_TOKEN={{ hostvars[groups['control_plane'][0]].k3s_token }}
+        sh -
+      args:
+        creates: /usr/local/bin/k3s
+      no_log: true

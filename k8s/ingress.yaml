@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: adminer
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - adminer.192.168.1.51.nip.io
+      secretName: adminer-tls
+  rules:
+    - host: adminer.192.168.1.51.nip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: adminer
+                port:
+                  number: 8080
