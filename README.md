@@ -1,5 +1,7 @@
 # Mini Cloud
 
+[![CI](https://github.com/Gilianym/mini-cloud-lab/actions/workflows/ci.yaml/badge.svg)](https://github.com/Gilianym/mini-cloud-lab/actions/workflows/ci.yml)
+
 Laboratorio personal en el que construyo y opero, paso a paso, una pequeña plataforma **Kubernetes** privada: desde crear las máquinas hasta recuperar los datos después de un fallo.
 
 El objetivo no es solo levantar un servidor, sino recorrer el ciclo completo de una plataforma: diseñar, provisionar, configurar, desplegar, monitorizar, hacer copias, recuperar y escalar.
