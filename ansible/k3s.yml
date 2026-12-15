@@ -6,17 +6,19 @@
       ansible.builtin.hostname:
         name: "{{ inventory_hostname }}"
 
-
-
 - name: Instalar k3s SERVER en el control plane
   hosts: control_plane
   become: true
   tasks:
 
     - name: Ejecutar el instalador de k3s en modo server
-      ansible.builtin.shell: curl -sfL https://get.k3s.io | sh -s - --write-kubeconfig-mode 644
+      ansible.builtin.shell: |
+        set -o pipefail
+        curl -sfL https://get.k3s.io | sh -s - --write-kubeconfig-mode 644
       args:
+        executable: /bin/bash
         creates: /usr/local/bin/k3s
+      become: true
 
     - name: Esperar a que el node-token exista
       ansible.builtin.wait_for:
@@ -36,11 +38,13 @@
   become: true
   tasks:
     - name: Instalar k3s en modo agent y unirse al server
-      ansible.builtin.shell: >
+      ansible.builtin.shell: |
+        set -o pipefail
         curl -sfL https://get.k3s.io |
         K3S_URL=https://192.168.1.50:6443
         K3S_TOKEN={{ hostvars[groups['control_plane'][0]].k3s_token }}
         sh -
       args:
+        executable: /bin/bash
         creates: /usr/local/bin/k3s
       no_log: true

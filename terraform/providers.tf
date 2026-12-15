@@ -1,7 +1,7 @@
 terraform {
   required_providers {
     proxmox = {
-      source  = "bpg/proxmox" 
+      source  = "bpg/proxmox"
       version = "~> 0.66"
     }
   }
@@ -16,6 +16,6 @@ provider "proxmox" {
   ssh {
     agent    = false
     username = "root"
-    password = var.pve_password 
+    password = var.pve_password
   }
 }

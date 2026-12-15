@@ -27,11 +27,11 @@
         port: "6443"
         proto: tcp
 
-- name: Firewall worker1 (ingress) 
+- name: Firewall worker1 (ingress)
   hosts: worker1
   become: true
   tasks:
-    - name: permitir HTTP (80)
+    - name: Permitir HTTP (80)
       community.general.ufw:
         rule: allow
         port: "{{ item }}"
