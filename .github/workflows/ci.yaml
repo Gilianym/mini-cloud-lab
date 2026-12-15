@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  terraform:
+    name: Terraform
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: Comprobar formato
+        run: terraform fmt -check -recursive
+      - name: Inicializar (sin backend)
+        run: terraform init -backend=false
+      - name: Validar
+        run: terraform validate
+
+  ansible:
+    name: Ansible
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ansible
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar Ansible
+        run: pip install ansible-core ansible-lint
+      - name: Instalar colecciones
+        run: ansible-galaxy collection install community.general
+      - name: Comprobar sintaxis
+        run: |
+          ansible-playbook --syntax-check firewall.yml
+          ansible-playbook --syntax-check k3s.yml
+      - name: Lint
+        run: ansible-lint firewall.yml k3s.yml
+
+  kubernetes:
+    name: Kubernetes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar kubeconform
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz
+          sudo mv kubeconform /usr/local/bin/
+      - name: Validar manifiestos
+        run: kubeconform -strict -summary -ignore-missing-schemas k8s/*.yaml argocd/*.yaml

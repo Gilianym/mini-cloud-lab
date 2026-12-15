@@ -1,24 +1,24 @@
 variable "pve_api_token" {
   type      = string
-  sensitive = true 
+  sensitive = true
 }
 
 variable "api_endpoint" {
-  type = string
+  type      = string
   sensitive = false
 }
 
 variable "var_username" {
-  type = string
+  type      = string
   sensitive = false
 }
 
 variable "var_key" {
-  type = list(string)
+  type      = list(string)
   sensitive = true
 }
 
 variable "pve_password" {
   type      = string
-  sensitive = true  
+  sensitive = true
 }

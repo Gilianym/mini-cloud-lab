@@ -45,7 +45,7 @@ resource "proxmox_virtual_environment_vm" "servidor_web" {
   disk {
     datastore_id = "local-lvm"
     interface    = "scsi0"
-    size         = 40   
+    size         = 40
   }
 
   network_device {
@@ -56,7 +56,7 @@ resource "proxmox_virtual_environment_vm" "servidor_web" {
     ip_config {
       ipv4 {
         address = "192.168.1.50/24"
-        gateway = "192.168.1.1"    
+        gateway = "192.168.1.1"
       }
 
     }
@@ -96,8 +96,8 @@ resource "proxmox_virtual_environment_vm" "servidor_web1" {
 
   disk {
     datastore_id = "local-lvm"
-    interface    = "scsi0" 
-    size         = 40     
+    interface    = "scsi0"
+    size         = 40
   }
 
   network_device {
@@ -108,7 +108,7 @@ resource "proxmox_virtual_environment_vm" "servidor_web1" {
     ip_config {
       ipv4 {
         address = "192.168.1.51/24"
-        gateway = "192.168.1.1"   
+        gateway = "192.168.1.1"
       }
 
     }
@@ -148,7 +148,7 @@ resource "proxmox_virtual_environment_vm" "servidor_web2" {
   disk {
     datastore_id = "local-lvm"
     interface    = "scsi0"
-    size         = 40  
+    size         = 40
   }
 
   network_device {
@@ -159,7 +159,7 @@ resource "proxmox_virtual_environment_vm" "servidor_web2" {
     ip_config {
       ipv4 {
         address = "192.168.1.52/24"
-        gateway = "192.168.1.1"  
+        gateway = "192.168.1.1"
       }
 
     }
